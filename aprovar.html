@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Aprovar resposta</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Lato, Arial, sans-serif; color: #222; line-height: 1.4; background: #fff; font-size: 18px; }
+.wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px; }
+h1 { font-size: 22px; margin: 0 0 10px; font-weight: 400; }
+p { margin: 0 0 12px; }
+textarea { width: 100%; font: inherit; padding: 12px; border: 1px solid #999; border-radius: 12px; min-height: 340px; resize: vertical; }
+button { font: inherit; padding: 12px 24px; border: 0; border-radius: 12px; background: #1a73e8; color: #fff; cursor: pointer; margin: 10px 8px 0 0; }
+button.b { background: #eee; color: #222; }
+button:disabled { opacity: .6; }
+#msg { margin-top: 14px; font-weight: 700; }
+#orig { white-space: pre-wrap; color: #555; font-size: 16px; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Resposta do geneaSOBA</h1>
+<div id="tudo" hidden>
+<p id="para"></p>
+<p id="nota" hidden></p>
+<label for="texto" hidden>Resposta</label>
+<textarea id="texto" maxlength="20000"></textarea>
+<p id="anexos" hidden></p>
+<button id="enviar" type="button">Enviar</button><button id="cancelar" class="b" type="button" hidden>Cancelar</button><button id="nao" class="b" type="button">Não responder</button>
+</div>
+<p id="msg" role="status" aria-live="polite">Um momento…</p>
+<div id="caixa" hidden><p><b>O que a pessoa escreveu</b></p><div id="orig"></div></div>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbypafLDNVJCSgHHk53y0ZRcqAdZsKoBW43sdTTlv8A6mLF1C9cpo90OPKkzDrBM5M88/exec";
+const $ = id => document.getElementById(id), qs = new URLSearchParams(location.hash.slice(1)), T = qs.get("t") || "", SIM = qs.get("a") === "sim";
+let conta = null;
+async function pedir(d) {
+  try { const r = await fetch(API, {method: "POST", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({t: T}, d))}); return await r.json(); }
+  catch (e) { return {ok: false, msg: "Não consegui falar com o servidor. Olhe em Enviados antes de tentar de novo."}; }
+}
+function travar(s) { ["enviar", "nao", "texto"].forEach(i => $(i).disabled = s); }
+function parar() { clearInterval(conta); conta = null; $("cancelar").hidden = true; $("msg").textContent = ""; travar(false); }
+async function agir(d) {
+  travar(true); $("cancelar").hidden = true; $("msg").textContent = "Um momento…";
+  const j = await pedir(d); $("msg").textContent = j.msg; if (j.ok) $("tudo").hidden = true; else travar(false);
+}
+$("enviar").onclick = () => agir({acao: "enviar", texto: $("texto").value});
+$("nao").onclick = () => { if (confirm("Não responder a este e-mail?")) agir({acao: "descartar"}); };
+$("cancelar").onclick = parar;
+(async () => {
+  const j = await pedir({acao: "ver"});
+  if (!j.ok) { $("msg").textContent = j.msg; return; }
+  $("para").textContent = "Para: " + j.para; $("texto").value = j.texto; $("orig").textContent = j.data + "\n" + j.de + "\n" + j.assunto + "\n\n" + j.mensagem;
+  if (j.nota) { $("nota").textContent = "Nota: " + j.nota; $("nota").hidden = false; }
+  if (j.anexos.length) { $("anexos").textContent = "Vai em anexo: " + j.anexos.join(", "); $("anexos").hidden = false; }
+  $("tudo").hidden = false; $("caixa").hidden = false; $("msg").textContent = "";
+  if (!SIM) return;
+  let s = 5; travar(true); $("cancelar").hidden = false; $("msg").textContent = "Enviando em " + s + " segundos";
+  conta = setInterval(() => { if (--s > 0) { $("msg").textContent = "Enviando em " + s + (s === 1 ? " segundo" : " segundos"); return; } clearInterval(conta); agir({acao: "enviar", texto: $("texto").value}); }, 1000);
+})();
+</script>
+</body>
+</html>
