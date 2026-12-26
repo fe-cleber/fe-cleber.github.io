@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Avisos por e-mail: geneaSOBA e projetos irmãos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Lato', sans-serif; color: #222; line-height: 1.4; background: #fff; font-size: 18px; }
+a { color: #006b78; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 24px; margin: 0 0 10px; color: #333; font-weight: 400; }
+p { margin: 0 0 12px; }
+fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+legend { font-weight: 700; padding: 0; margin: 0 0 4px; }
+label { display: block; padding: 5px 0; }
+label span { color: #555; font-size: 16px; }
+input[type=checkbox], input[type=radio] { width: 19px; height: 19px; vertical-align: -3px; margin: 0 8px 0 0; }
+#lista { margin: 2px 0 0 27px; }
+#lista span { display: block; margin-left: 27px; line-height: 1.2; }
+input[type=email] { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #999; border-radius: 12px; margin-top: 4px; }
+button { font: inherit; padding: 11px 22px; border: 0; border-radius: 12px; background: #1a73e8; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; }
+#msg { margin-top: 14px; font-weight: 700; }
+.obs { color: #555; font-size: 16px; margin-top: 14px; }
+.x { position: absolute; left: -9999px; }
+[hidden] { display: none !important; }
+@media (max-width: 420px) { #lista { margin-left: 8px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="titulo">Avisos por e-mail</h1>
+<form id="f">
+<p>Receba um e-mail quando entrarem registros novos na busca. Só nos dias em que houver novidade, no máximo um por dia.</p>
+<fieldset id="projetos">
+<legend>Projetos</legend>
+<label><input type="checkbox" name="p" value="geneasoba" checked>geneaSOBA <span>sudoeste da Bahia</span></label>
+<label><input type="checkbox" name="p" value="geneaoba">geneaOBA <span>oeste da Bahia, ainda sem registros na busca</span></label>
+<label><input type="checkbox" name="p" value="geneaneba">geneaNEBA <span>nordeste da Bahia, ainda sem registros na busca</span></label>
+<label><input type="checkbox" name="p" value="geneanmg">geneaNMG <span>norte de Minas, ainda sem registros na busca</span></label>
+</fieldset>
+<fieldset id="lugares">
+<legend>Lugares do geneaSOBA</legend>
+<label><input type="radio" name="q" value="todos" checked>todos</label>
+<label><input type="radio" name="q" value="alguns">só alguns</label>
+<div id="lista" hidden></div>
+</fieldset>
+<p><label for="email"><b>E-mail</b></label><input type="email" id="email" autocomplete="email" required maxlength="120"></p>
+<input class="x" type="text" id="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Quero receber</button>
+<p class="obs">O seu e-mail serve só para estes avisos e não é mostrado a ninguém. Todo aviso tem um link para sair da lista.</p>
+</form>
+<div id="acao" hidden><p id="acaotexto"></p><button id="acaobotao" type="button"></button></div>
+<p id="msg" role="status" aria-live="polite"></p>
+<p><a href="https://fe-cleber.github.io/">Voltar aos projetos</a></p>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbz52c8OVdxS9dVOBHNfmJnTpnmabpCW9WEy7ndgZPdjUBc89rhz4im-1nsObH0qxNwwqQ/exec";
+const LUGARES = [["Barra da Estiva"],["Boa Nova e Poções"],["Bom Jesus da Lapa e Paratinga","antiga Urubu"],["Brumado","antiga Bom Jesus dos Meiras"],["Caculé"],["Caetité"],["Condeúba","antiga Santo Antônio da Barra"],["Érico Cardoso e Paramirim","antigas Água Quente e Morro do Fogo"],["Guanambi","antigas Beija-Flor e Gentio"],["Ibitiara e Rio do Pires","antigas Remédios e Santa Maria do Ouro"],["Ituaçu","antiga Brejo Grande"],["Livramento","antiga Vila Velha"],["Macaúbas"],["Mucugê","antiga São João do Paraguaçu"],["Piatã","antiga Bom Jesus do Rio de Contas"],["Rio de Contas","antiga Minas do Rio de Contas"],["Vitória da Conquista","com Belo Campo, Coquinhos e José Gonçalves"]];
+const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+LUGARES.forEach(l => { const e = document.createElement("label"), i = document.createElement("input"); i.type = "checkbox"; i.name = "l"; i.value = l[0]; e.append(i, l[0]); if (l[1]) { const s = document.createElement("span"); s.textContent = l[1]; e.append(s); } $("lista").append(e); });
+const marcados = n => [...document.querySelectorAll('input[name="' + n + '"]:checked')].map(x => x.value);
+function arrumar() { $("lugares").hidden = !marcados("p").includes("geneasoba"); $("lista").hidden = marcados("q")[0] !== "alguns"; }
+document.querySelectorAll('input[name=p],input[name=q]').forEach(x => x.addEventListener("change", arrumar));
+if (qs.get("p")) document.querySelectorAll('input[name=p]').forEach(x => x.checked = qs.get("p").split(",").includes(x.value));
+if (qs.get("lugar")) { const q = qs.get("lugar").split(","); document.querySelector('input[value=alguns]').checked = true; document.querySelectorAll('input[name=l]').forEach(x => x.checked = q.includes(x.value)); }
+arrumar();
+async function pedir(dados, botao) {
+  botao.disabled = true; $("msg").textContent = "Um momento…";
+  try {
+    const r = await fetch(API, {method: "POST", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(dados)});
+    const j = await r.json(); $("msg").textContent = j.msg; if (!j.ok) botao.disabled = false; return j.ok;
+  } catch (e) { $("msg").textContent = "Não deu certo agora. Tente mais tarde."; botao.disabled = false; return false; }
+}
+$("f").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const p = marcados("p"), alguns = p.includes("geneasoba") && marcados("q")[0] === "alguns", l = alguns ? marcados("l") : [];
+  if (!p.length) { $("msg").textContent = "Escolha pelo menos um projeto."; return; }
+  if (alguns && !l.length) { $("msg").textContent = "Escolha pelo menos um lugar."; return; }
+  if (await pedir({acao: "inscrever", email: $("email").value, projetos: p, lugares: l, site: $("site").value}, $("f").querySelector("button"))) $("email").value = "";
+});
+const conf = qs.get("confirmar"), sair = qs.get("sair");
+if (conf || sair) {
+  $("f").hidden = true; $("acao").hidden = false;
+  $("acaotexto").textContent = conf ? "Falta só confirmar." : "Quer sair da lista de avisos?";
+  $("acaobotao").textContent = conf ? "Confirmar" : "Sair da lista";
+  history.replaceState(null, "", location.pathname);
+  $("acaobotao").onclick = async () => { if (await pedir({acao: conf ? "confirmar" : "sair", t: conf || sair}, $("acaobotao"))) $("acao").hidden = true; };
+}
+</script>
+</body>
+</html>
